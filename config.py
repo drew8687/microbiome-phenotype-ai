@@ -4,7 +4,7 @@ config.py — Configuration centralisée du pipeline Microbiome
 from pathlib import Path
 
 # ── Répertoires ───────────────────────────────────────────────
-BASE_DIR    = Path(__file__).resolve().parent.parent
+BASE_DIR    = Path(__file__).resolve().parent
 DATA_DIR    = BASE_DIR / "data"
 RESULTS_DIR = BASE_DIR / "results"
 FIGURES_DIR = RESULTS_DIR / "figures"
@@ -42,10 +42,11 @@ N_TOP_TAXA      = 25       # Nombre de taxons à reporter
 # ── Simulation (fallback si données non disponibles) ──────────
 N_SAMPLES_SIM   = 300
 N_TAXA_SIM      = 150
-SIMULATE        = False    # Forcer la simulation
+SIMULATE        = True    # Forcer la simulation
 
-# ── Anthropic ─────────────────────────────────────────────────
+# ── Anthropic / Gemini ─────────────────────────────────────────────────
 CLAUDE_MODEL    = "claude-sonnet-4-20250514"
+GEMINI_MODEL    = "gemini-pro"  # Try this model
 MAX_TOKENS      = 4096
 TEMPERATURE     = 0.3
 

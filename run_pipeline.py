@@ -26,7 +26,7 @@ STEPS = [
 def run(script, desc):
     console.rule(f"[bold cyan]{desc}[/bold cyan]")
     t0 = time.time()
-    r  = subprocess.run([sys.executable, f"src/{script}"])
+    r  = subprocess.run([sys.executable, script])
     t  = time.time() - t0
     if r.returncode != 0:
         console.print(f"[red bold]✗ Échec — {script}[/red bold]")
@@ -44,9 +44,9 @@ def main():
     if args.simulate:
         import sys as _sys
         # Injecter la flag dans config
-        cfg = Path("src/config.py").read_text()
+        cfg = Path("config.py").read_text()
         cfg = cfg.replace("SIMULATE        = False", "SIMULATE        = True")
-        Path("src/config.py").write_text(cfg)
+        Path("config.py").write_text(cfg)
         console.print("[yellow]⚡ Mode simulation activé[/yellow]")
 
     console.print(Panel.fit(

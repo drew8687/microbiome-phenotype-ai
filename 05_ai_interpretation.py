@@ -24,6 +24,11 @@ from rich.markdown import Markdown
 from rich.progress import Progress, SpinnerColumn, TextColumn
 import sys
 
+try:
+    import google.generativeai as genai
+except ImportError:
+    genai = None
+
 sys.path.insert(0, str(Path(__file__).parent))
 from config import *
 
@@ -177,8 +182,8 @@ Si un taxon est peu documenté dans l'IBD, indique-le honnêtement.
 # APPEL API
 # ══════════════════════════════════════════════════════════════════════════════
 
-def call_claude(prompt: str) -> str:
-    """Appelle l'API Anthropic avec le prompt métagénomique."""
+def call_llm(prompt: str) -> str:
+    """Appelle l’API Gemini (prioritaire), puis Claude, puis le mock."""
 
     # Charger la clé depuis .env si disponible
     try:
@@ -187,31 +192,55 @@ def call_claude(prompt: str) -> str:
     except ImportError:
         pass
 
-    api_key = os.environ.get("ANTHROPIC_API_KEY")
+    gemini_key = os.environ.get("GEMINI_API_KEY")
+    anthropic_key = os.environ.get("ANTHROPIC_API_KEY")
 
-    if not api_key:
-        console.print("[yellow]⚠ ANTHROPIC_API_KEY non définie → mode démonstration[/yellow]")
-        return _mock_interpretation()
+    if gemini_key and genai is not None:
+        console.print(f"[cyan]🤖 Appel Gemini ({GEMINI_MODEL})...[/cyan]")
+        genai.configure(api_key=gemini_key)
+        try:
+            model = genai.GenerativeModel(model_name=GEMINI_MODEL)
+            response = model.generate_content(
+                prompt,
+                generation_config={
+                    "max_output_tokens": MAX_TOKENS,
+                    "temperature": TEMPERATURE,
+                },
+            )
+            text = getattr(response, "text", "") or ""
+            if text.strip():
+                return text
+            console.print("[yellow]⚠ Gemini a répondu vide, passage à Claude...[/yellow]")
+        except Exception as e:
+            console.print(f"[red]✗ Échec Gemini : {e}[/red]")
+            console.print("[yellow]→ Passage à Claude...[/yellow]")
 
-    client = anthropic.Anthropic(api_key=api_key)
-    console.print(f"[cyan]🤖 Appel Claude ({CLAUDE_MODEL})...[/cyan]")
+    if gemini_key and genai is None:
+        console.print("[yellow]⚠ python package google-generativeai non installé, installer via pip install google-generativeai[/yellow]")
 
-    with Progress(SpinnerColumn(),
-                  TextColumn("[cyan]Claude analyse le microbiome...[/cyan]"),
-                  transient=True) as p:
-        p.add_task("", total=None)
-        msg = client.messages.create(
-            model      = CLAUDE_MODEL,
-            max_tokens = MAX_TOKENS,
-            system     = SYSTEM_PROMPT,
-            messages   = [{"role": "user", "content": prompt}]
-        )
+    if anthropic_key:
+        client = anthropic.Anthropic(api_key=anthropic_key)
+        console.print(f"[cyan]🤖 Appel Claude ({CLAUDE_MODEL})...[/cyan]")
 
-    text = msg.content[0].text
-    console.print(f"[green]✓[/green] Réponse reçue : "
-                  f"{msg.usage.output_tokens} tokens | "
-                  f"~${msg.usage.output_tokens * 0.000015:.4f} USD")
-    return text
+        with Progress(SpinnerColumn(),
+                      TextColumn("[cyan]Claude analyse le microbiome...[/cyan]"),
+                      transient=True) as p:
+            p.add_task("", total=None)
+            msg = client.messages.create(
+                model      = CLAUDE_MODEL,
+                max_tokens = MAX_TOKENS,
+                system     = SYSTEM_PROMPT,
+                messages   = [{"role": "user", "content": prompt}]
+            )
+
+        text = msg.content[0].text
+        console.print(f"[green]✓[/green] Réponse reçue : "
+                      f"{msg.usage.output_tokens} tokens | "
+                      f"~${msg.usage.output_tokens * 0.000015:.4f} USD")
+        return text
+
+    console.print("[yellow]⚠ Aucune clé API Gemini/Anthropic configurée → mode démonstration[/yellow]")
+    return _mock_interpretation()
 
 
 def _mock_interpretation() -> str:
@@ -296,7 +325,7 @@ def build_final_report(interp: str,
 def main():
     console.print(Panel.fit(
         "[bold white]Pipeline Microbiome Phenotype AI[/bold white]\n"
-        "[cyan]Étape 5/5 — Interprétation IA (Claude)[/cyan]\n"
+        "[cyan]Étape 5/5 — Interprétation IA (Gemini/Claude)[/cyan]\n"
         "[magenta]🤖 LLM — Spécialiste Microbiome Intestinal[/magenta]",
         border_style="magenta"
     ))
@@ -314,7 +343,7 @@ def main():
 
     # Prompt & appel
     prompt = build_microbiome_prompt(taxa_df, metrics_df, alpha_df, beta_df)
-    interp = call_claude(prompt)
+    interp = call_llm(prompt)
 
     # Rapport final
     report      = build_final_report(interp, taxa_df, metrics_df)
