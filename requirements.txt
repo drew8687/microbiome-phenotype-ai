@@ -1,0 +1,31 @@
+# ── Métagénomique & Écologie microbienne ─────────────────────
+scikit-bio>=0.5.9          # Distances Bray-Curtis, UniFrac, PCoA
+biom-format>=2.1.14        # Format BIOM (standard QIIME2)
+
+# ── Données & Analyse ─────────────────────────────────────────
+pandas>=2.0.0
+numpy>=1.24.0
+scipy>=1.11.0
+statsmodels>=0.14.0        # Tests statistiques (Mann-Whitney, Kruskal)
+
+# ── Machine Learning ──────────────────────────────────────────
+scikit-learn>=1.3.0
+xgboost>=2.0.0             # Gradient Boosting (robuste aux données sparse)
+shap>=0.44.0               # Interprétabilité SHAP
+imbalanced-learn>=0.11.0   # SMOTE pour déséquilibre de classes
+optuna>=3.4.0              # Optimisation hyperparamètres
+
+# ── Visualisation ─────────────────────────────────────────────
+matplotlib>=3.7.0
+seaborn>=0.13.0
+plotly>=5.18.0
+
+# ── IA / LLM ─────────────────────────────────────────────────
+anthropic>=0.25.0          # SDK Claude (Anthropic)
+python-dotenv>=1.0.0       # Variables d'environnement
+
+# ── Utilitaires ───────────────────────────────────────────────
+tqdm>=4.66.0
+rich>=13.7.0
+joblib>=1.3.0
+requests>=2.31.0
