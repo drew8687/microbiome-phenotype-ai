@@ -80,9 +80,9 @@ pip install -r requirements.txt
 
 ### Clé API Anthropic
 ```bash
-export ANTHROPIC_API_KEY="AIzaSyC20BWlzbhGBKCEG6l1u0GKKCNy8wkkJ74"
+export ANTHROPIC_API_KEY=""
 # ou créer un fichier .env :
-echo "ANTHROPIC_API_KEY=AIzaSyC20BWlzbhGBKCEG6l1u0GKKCNy8wkkJ74" > .env
+echo "ANTHROPIC_API_KEY=" > .env
 ```
 
 ---
